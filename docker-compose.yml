@@ -1,0 +1,65 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: feap-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: feap_ecommerce
+      MYSQL_USER: feap_user
+      MYSQL_PASSWORD: feap_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - feap-network
+    restart: unless-stopped
+
+  app:
+    build: .
+    container_name: feap-app
+    depends_on:
+      - mysql
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/feap_ecommerce?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: feap_user
+      SPRING_DATASOURCE_PASSWORD: feap_password
+      JWT_SECRET: feap-secret-key-for-jwt-token-generation-2024-very-secure-key-docker
+      VNPAY_TMN_CODE: ${VNPAY_TMN_CODE:-YOUR_TMN_CODE}
+      VNPAY_HASH_SECRET: ${VNPAY_HASH_SECRET:-YOUR_HASH_SECRET}
+    ports:
+      - "8080:8080"
+    networks:
+      - feap-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/api/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  nginx:
+    image: nginx:alpine
+    container_name: feap-nginx
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf
+      - ./ssl:/etc/nginx/ssl
+    networks:
+      - feap-network
+    restart: unless-stopped
+
+volumes:
+  mysql_data:
+
+networks:
+  feap-network:
+    driver: bridge

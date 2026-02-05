@@ -1,0 +1,64 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+
+spring:
+  application:
+    name: feap-ecommerce
+  
+  datasource:
+    url: jdbc:mysql://localhost:3306/fishdaily?useSSL=false&serverTimezone=Asia/Ho_Chi_Minh&createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true
+    username: root
+    password: sa123
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.MySQL8Dialect
+    defer-datasource-initialization: true
+    
+  sql:
+    init:
+      mode: always
+      data-locations: classpath:data.sql
+
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+
+# JWT Configuration
+jwt:
+  secret: "dGhpc2lzYXZlcnlzZWN1cmVzZWNyZXRrZXlmb3Jqd3R0b2tlbnNpZ25pbmcxMjM0NTY3ODkw"
+  expiration: 3600000          # 1 hour
+  refresh-expiration: 259200000 # 3 days
+
+# VNPay Configuration
+vnpay:
+  tmn-code: "KZQMRQ8N"
+  hash-secret: "2IJC6NG82IYYVY5AZZUSZD95LQPRNT8W"
+  url: "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html"
+  return-url: "http://localhost:3001/payment-callback"
+  notify-url: "http://localhost:8080/api/payment/vnpay/notify"
+  api-url: "https://sandbox.vnpayment.vn/merchant_webapi/api/transaction"
+
+# Logging
+logging:
+  level:
+    com.feap: DEBUG
+    com.feap.controller.OrderController: DEBUG
+    com.feap.service.OrderService: DEBUG
+    org.springframework.security: DEBUG
+    org.hibernate.SQL: INFO
+
+# CORS Configuration
+cors:
+  allowed-origins: http://localhost:3000,http://localhost:3001,http://localhost:5173
+  allowed-methods: GET,POST,PUT,DELETE,OPTIONS
+  allowed-headers: "*"
+  allow-credentials: true
